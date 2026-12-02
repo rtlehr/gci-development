@@ -1,0 +1,14 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Insite\Modules\{{MODULE_CLASS}}\Http\Controllers\ModuleController;
+
+Route::middleware(['web', 'insite-module:{{MODULE_ID}}', 'auth', 'permission:access_portal', 'permission:{{MODULE_ID}}.view'])
+    ->get('/portal/modules/{{MODULE_ID}}', [ModuleController::class, 'index'])
+    ->name('{{MODULE_ID}}.index');
+
+Route::middleware(['web', 'insite-module:{{MODULE_ID}}', 'auth', 'permission:view_admin', 'permission:{{MODULE_ID}}.manage'])
+    ->group(function (): void {
+        Route::get('/admin/modules/{{MODULE_ID}}', [ModuleController::class, 'settings'])->name('{{MODULE_ID}}.settings');
+        Route::put('/admin/modules/{{MODULE_ID}}', [ModuleController::class, 'update'])->name('{{MODULE_ID}}.update');
+    });

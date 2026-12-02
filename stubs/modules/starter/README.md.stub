@@ -1,0 +1,11 @@
+# Module starter
+
+Module identifier: `{{MODULE_ID}}`. PHP namespace: `Insite\Modules\{{MODULE_CLASS}}`.
+
+The Portal page reads the shared settings service and demonstrates reactivity. The Admin page changes the welcome message via a permission-protected PUT route. The example model and migration demonstrate module-owned persistence; neither page needs the example table.
+
+For trusted local development only, register permissions with `php artisan insite:modules:permissions {{MODULE_ID}} --apply`, explicitly assign them, enable the module in the existing deployment configuration, and compile with `node scripts/build-module-frontend.mjs modules/{{MODULE_ID}}`. Preview the module migrations with `php artisan insite:modules:migrate {{MODULE_ID}}` before applying them in a backed-up development database. This is not the future package installer. Never build untrusted uploaded code.
+
+Run module unit tests explicitly with `php artisan test modules/{{MODULE_ID}}/tests/Unit`. Run feature tests explicitly with `php artisan test modules/{{MODULE_ID}}/tests/Feature` using a dedicated test database, module enabled in the testing environment, and no development auto-login. Global module test discovery is not yet implemented. Never copy a fixture into a live namespace during tests; use unique namespaces or process isolation. Do not run destructive migration rollback automatically.
+
+Keep generated frontend assets out of Git; the future package builder will include compiled assets. Use only the documented shared Vue/Inertia runtime and scoped CSS. Core layouts are selected by the manifest. Do not change Core routes, permissions, navigation, or Composer mappings for this module.

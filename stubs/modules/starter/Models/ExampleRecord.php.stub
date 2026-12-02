@@ -1,0 +1,12 @@
+<?php
+
+namespace Insite\Modules\{{MODULE_CLASS}}\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/** Example of module-owned persistence; not required by the landing page. */
+final class ExampleRecord extends Model
+{
+    protected $table = '{{MODULE_TABLE}}';
+    protected $fillable = ['label'];
+}

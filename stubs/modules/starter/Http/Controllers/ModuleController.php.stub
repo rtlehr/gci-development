@@ -1,0 +1,38 @@
+<?php
+
+namespace Insite\Modules\{{MODULE_CLASS}}\Http\Controllers;
+
+use App\Core\Modules\ModuleCatalog;
+use App\Core\Modules\ModuleFrontendAssets;
+use App\Core\Modules\ModuleSettings;
+use Illuminate\Http\RedirectResponse;
+use Insite\Modules\{{MODULE_CLASS}}\Http\Requests\UpdateSettingsRequest;
+use Insite\Modules\{{MODULE_CLASS}}\Services\WelcomeService;
+use Inertia\Response;
+
+final class ModuleController
+{
+    public function index(ModuleFrontendAssets $assets, WelcomeService $welcome, ModuleCatalog $catalog): Response
+    {
+        return $assets->render('{{MODULE_ID}}', 'Index', [
+            'title' => $catalog->find('{{MODULE_ID}}')['name'],
+            'message' => $welcome->message(),
+        ]);
+    }
+
+    public function settings(ModuleFrontendAssets $assets, ModuleSettings $settings, ModuleCatalog $catalog): Response
+    {
+        return $assets->render('{{MODULE_ID}}', 'Settings', [
+            'title' => $catalog->find('{{MODULE_ID}}')['name'],
+            'message' => $settings->forAdministration('{{MODULE_ID}}')['welcome_message']['value'],
+            'updateUrl' => route('{{MODULE_ID}}.update', [], false),
+        ]);
+    }
+
+    public function update(UpdateSettingsRequest $request, ModuleSettings $settings): RedirectResponse
+    {
+        $settings->update('{{MODULE_ID}}', $request->validated());
+
+        return redirect()->route('{{MODULE_ID}}.settings');
+    }
+}

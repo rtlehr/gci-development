@@ -1,0 +1,18 @@
+<?php
+
+namespace Insite\Modules\{{MODULE_CLASS}}\Tests\Feature;
+
+use Tests\TestCase;
+
+final class RouteProtectionTest extends TestCase
+{
+    public function test_module_routes_are_not_public(): void
+    {
+        // Run with this module enabled in the isolated testing environment.
+        $this->assertTrue(app('router')->has('{{MODULE_ID}}.index'));
+        $this->assertTrue(app('router')->has('{{MODULE_ID}}.settings'));
+        foreach (['/portal/modules/{{MODULE_ID}}', '/admin/modules/{{MODULE_ID}}'] as $url) {
+            $this->assertContains($this->get($url)->getStatusCode(), [302, 401, 403]);
+        }
+    }
+}

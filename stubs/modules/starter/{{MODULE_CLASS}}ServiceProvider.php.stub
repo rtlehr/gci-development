@@ -1,0 +1,11 @@
+<?php
+
+namespace Insite\Modules\{{MODULE_CLASS}};
+
+use Illuminate\Support\ServiceProvider;
+
+final class {{MODULE_CLASS}}ServiceProvider extends ServiceProvider
+{
+    // Bind module-owned services here. Core loads routes and runs migrations explicitly.
+    public function register(): void {}
+}

@@ -1,0 +1,15 @@
+<?php
+
+namespace Insite\Modules\{{MODULE_CLASS}}\Services;
+
+use App\Core\Modules\ModuleSettings;
+
+final class WelcomeService
+{
+    public function __construct(private readonly ModuleSettings $settings) {}
+
+    public function message(): string
+    {
+        return (string) $this->settings->get('{{MODULE_ID}}', 'welcome_message');
+    }
+}

@@ -1,0 +1,69 @@
+{
+    "manifest_version": 2,
+    "id": "{{MODULE_ID}}",
+    "name": {{MODULE_NAME_JSON}},
+    "version": "1.0.0",
+    "core": "^1.0.0",
+    "requires": {},
+    "namespace": "Insite\\Modules\\{{MODULE_CLASS}}",
+    "provider": "Insite\\Modules\\{{MODULE_CLASS}}\\{{MODULE_CLASS}}ServiceProvider",
+    "publisher": {{MODULE_PUBLISHER_JSON}},
+    "permissions": [
+        {
+            "id": "{{MODULE_ID}}.view",
+            "label": "View module"
+        },
+        {
+            "id": "{{MODULE_ID}}.manage",
+            "label": "Manage module"
+        }
+    ],
+    "navigation": [
+        {
+            "id": "{{MODULE_ID}}.portal",
+            "label": {{MODULE_NAME_JSON}},
+            "route": "{{MODULE_ID}}.index",
+            "placement": "portal",
+            "permission": "{{MODULE_ID}}.view",
+            "icon": "Package",
+            "order": 100
+        },
+        {
+            "id": "{{MODULE_ID}}.admin",
+            "label": {{MODULE_ADMIN_LABEL_JSON}},
+            "route": "{{MODULE_ID}}.settings",
+            "placement": "admin",
+            "permission": "{{MODULE_ID}}.manage",
+            "icon": "Settings",
+            "order": 100
+        }
+    ],
+    "settings": {
+        "welcome_message": {
+            "type": "string",
+            "label": "Welcome message",
+            "permission": "{{MODULE_ID}}.manage",
+            "default": "Welcome!",
+            "required": true,
+            "max_length": 255
+        }
+    },
+    "frontend": {
+        "api_version": 1,
+        "pages": {
+            "Index": {
+                "layout": "portal",
+                "permission": "{{MODULE_ID}}.view"
+            },
+            "Settings": {
+                "layout": "admin",
+                "permission": "{{MODULE_ID}}.manage"
+            }
+        }
+    },
+    "database": {
+        "tables": [
+            "{{MODULE_TABLE}}"
+        ]
+    }
+}
