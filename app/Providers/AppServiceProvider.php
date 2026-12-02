@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Contracts\Dashboard\WorkforceDashboardProvider;
 use App\Contracts\Positions\PositionOperations;
 use App\Contracts\Positions\PositionImportLookup;
+use App\Contracts\Positions\PositionAssignmentImportLookup;
 use App\Services\Positions\LegacyPositionImportLookup;
+use App\Services\Positions\LegacyPositionAssignmentImportLookup;
 use App\Services\PositionService;
 use App\Services\Dashboard\EmptyWorkforceDashboardProvider;
 use App\Services\ProjectManagerDashboardService;
@@ -39,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         if ((bool) config('insite_modules.legacy_positions_enabled', true)
             && ! in_array('positions', (array) config('insite_modules.enabled', []), true)) {
             $this->app->bind(PositionImportLookup::class, LegacyPositionImportLookup::class);
+            $this->app->bind(PositionAssignmentImportLookup::class, LegacyPositionAssignmentImportLookup::class);
         }
 
         // Transitional fallback while Positions controllers remain in the host.

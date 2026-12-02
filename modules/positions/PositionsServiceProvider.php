@@ -10,7 +10,9 @@ use Insite\Modules\Positions\Services\ModulePersonPositionRelationships;
 use Insite\Modules\Positions\Services\ModuleWorkforceDashboardService;
 use App\Contracts\Positions\PositionOperations;
 use App\Contracts\Positions\PositionImportLookup;
+use App\Contracts\Positions\PositionAssignmentImportLookup;
 use Insite\Modules\Positions\Services\ModulePositionImportLookup;
+use Insite\Modules\Positions\Services\ModulePositionAssignmentImportLookup;
 use Insite\Modules\Positions\Services\ModulePositionService;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,6 +41,7 @@ final class PositionsServiceProvider extends ServiceProvider
         // Module activation replaces the host fallback implementation.
         $this->app->bind(PositionOperations::class, ModulePositionService::class);
         $this->app->bind(PositionImportLookup::class, ModulePositionImportLookup::class);
+        $this->app->bind(PositionAssignmentImportLookup::class, ModulePositionAssignmentImportLookup::class);
         $this->app->bind(WorkforceDashboardProvider::class, ModuleWorkforceDashboardService::class);
     }
 }
