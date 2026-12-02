@@ -30,3 +30,6 @@ yarn-error.log
 *.zip
 AZURE-INFO
 
+
+# Independently generated module frontend release assets
+**/frontend-dist/

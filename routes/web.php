@@ -13,6 +13,12 @@ use Inertia\Inertia;
 require __DIR__.'/public.php';
 require __DIR__.'/portal.php';
 
+// Independently compiled module assets remain outside the public web root.
+Route::get('/module-frontend-assets/{module}/{version}/{page}/{extension}', [\App\Core\Modules\ModuleFrontendAssets::class, 'asset'])
+    ->where(['module' => '[a-z][a-z0-9-]*', 'version' => '[0-9]+\.[0-9]+\.[0-9]+', 'page' => '[A-Z][A-Za-z0-9]*', 'extension' => 'js|css'])
+    ->middleware('auth')
+    ->name('insite.module-frontend.asset');
+
 
 Route::get('/owner-recovery', [OwnerRecoveryController::class, 'show'])
     ->name('owner-recovery.show');

@@ -1,0 +1,13 @@
+{
+    "manifest_version": 2,
+    "id": "frontend-proof",
+    "name": "Frontend Proof",
+    "version": "1.0.0",
+    "core": "^1.0.0",
+    "requires": {},
+    "namespace": "Insite\\Modules\\FrontendProof",
+    "provider": "Insite\\Modules\\FrontendProof\\FrontendProofServiceProvider",
+    "publisher": "Insite Development",
+    "permissions": [{"id": "frontend-proof.view", "label": "View frontend proof"}],
+    "frontend": {"api_version": 1, "pages": {"Index": {"layout": "portal", "permission": "frontend-proof.view"}}}
+}
