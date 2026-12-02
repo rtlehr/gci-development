@@ -59,3 +59,21 @@ it('rejects mismatched module directory names', function () {
 it('registers the catalog in the Laravel container', function () {
     expect(app(ModuleCatalog::class))->toBeInstanceOf(ModuleCatalog::class);
 });
+
+it('exposes version two metadata through the existing catalog', function () {
+    File::ensureDirectoryExists($this->moduleCatalogTestDir.'/hello-world');
+    File::put($this->moduleCatalogTestDir.'/hello-world/module.json', json_encode([
+        'manifest_version' => 2,
+        'id' => 'hello-world',
+        'name' => 'Hello World',
+        'version' => '1.0.0',
+        'core' => '^1.0.0',
+        'namespace' => 'Insite\\Modules\\HelloWorld',
+        'provider' => 'Insite\\Modules\\HelloWorld\\HelloWorldServiceProvider',
+        'publisher' => 'Insite',
+    ], JSON_THROW_ON_ERROR));
+
+    $module = (new ModuleCatalog($this->moduleCatalogTestDir))->find('hello-world');
+    expect($module['manifest_version'])->toBe(2)
+        ->and($module['metadata']['publisher'])->toBe('Insite');
+});

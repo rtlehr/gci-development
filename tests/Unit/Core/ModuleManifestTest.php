@@ -1,0 +1,62 @@
+<?php
+
+use App\Core\Modules\ModuleManifest;
+
+function phase6Manifest(array $overrides = []): string
+{
+    return json_encode(array_replace([
+        'manifest_version' => 2,
+        'id' => 'hello-world',
+        'name' => 'Hello World',
+        'version' => '1.0.0',
+        'core' => '^1.0.0',
+        'requires' => (object) [],
+        'namespace' => 'Insite\\Modules\\HelloWorld',
+        'provider' => 'Insite\\Modules\\HelloWorld\\HelloWorldServiceProvider',
+        'publisher' => 'Insite',
+    ], $overrides), JSON_THROW_ON_ERROR);
+}
+
+it('preserves legacy module metadata', function () {
+    foreach (['demo', 'positions'] as $id) {
+        $module = ModuleManifest::parse(file_get_contents(dirname(__DIR__, 3).'/modules/'.$id.'/module.json'));
+        expect($module['id'])->toBe($id)
+            ->and($module['manifest_version'])->toBe(1)
+            ->and($module['metadata'])->toBe([]);
+    }
+});
+
+it('parses version two metadata without loading the provider', function () {
+    $module = ModuleManifest::parse(phase6Manifest([
+        'settings' => (object) ['welcome_message' => (object) ['default' => 'Hello']],
+        'permissions' => [['id' => 'hello-world.view']],
+    ]));
+    expect($module['manifest_version'])->toBe(2)
+        ->and($module['metadata']['namespace'])->toBe('Insite\\Modules\\HelloWorld')
+        ->and($module['metadata']['settings']->welcome_message->default)->toBe('Hello')
+        ->and(class_exists($module['provider'], false))->toBeFalse();
+});
+
+it('rejects malformed or unsupported version two manifests', function (array $overrides) {
+    expect(fn () => ModuleManifest::parse(phase6Manifest($overrides)))
+        ->toThrow(InvalidArgumentException::class);
+})->with([
+    'unknown version' => [['manifest_version' => 3]],
+    'string version' => [['manifest_version' => '2']],
+    'null version' => [['manifest_version' => null]],
+    'missing publisher' => [['publisher' => null]],
+    'missing core' => [['core' => null]],
+    'foreign provider' => [['provider' => 'Insite\\Modules\\Demo\\DemoServiceProvider']],
+    'invalid namespace' => [['namespace' => 'Insite\\Modules\\1Hello']],
+    'invalid provider segment' => [['provider' => 'Insite\\Modules\\HelloWorld\\1Provider']],
+    'dependency list' => [['requires' => []]],
+    'self dependency' => [['requires' => ['hello-world' => '^1.0.0']]],
+    'invalid settings' => [['settings' => []]],
+    'invalid permissions' => [['permissions' => ['hello-world.view']]],
+    'invalid routes' => [['routes' => (object) []]],
+    'unknown field' => [['publiser' => 'Insite']],
+]);
+
+it('rejects non-object JSON', function () {
+    expect(fn () => ModuleManifest::parse('[]'))->toThrow(InvalidArgumentException::class);
+});
