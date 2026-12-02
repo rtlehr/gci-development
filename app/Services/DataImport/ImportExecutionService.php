@@ -2,6 +2,8 @@
 
 namespace App\Services\DataImport;
 
+use App\Contracts\Positions\PositionAssignmentImportLookup;
+use App\Contracts\Positions\PositionImportLookup;
 use App\Models\Candidate;
 use App\Models\CustomField;
 use App\Models\DataImport;
@@ -24,6 +26,11 @@ use Throwable;
 
 class ImportExecutionService
 {
+    public function __construct(
+        private readonly PositionAssignmentImportLookup $assignments,
+        private readonly PositionImportLookup $positions,
+    ) {}
+
     private int $sequence = 0;
     private int $created = 0;
     private int $updated = 0;
@@ -264,6 +271,19 @@ class ImportExecutionService
         if ($values === [] && $custom === [] && ! $row->position_id) return null;
 
         $position = $row->position_id ? Position::query()->find($row->position_id) : null;
+        // A record may have been created after validation, or earlier in this import.
+        // Resolve it through the same boundary used by the validator; never insert
+        // a second Position with the same code or silently update an unreviewed one.
+        $matched = $this->positions->position($values['position_code'] ?? null);
+        if ($position && $matched && ! $position->is($matched)) {
+            throw new RuntimeException('Position Code now identifies a different Position. Revalidate this import before executing it.');
+        }
+        if (! $position && $matched) {
+            $position = $matched;
+            if (! in_array($resolutions['position'] ?? null, ['update', 'use_existing'], true)) {
+                throw new RuntimeException('An existing Position now matches this row. Revalidate the import and review the Position before executing it.');
+            }
+        }
         if ($position && ($resolutions['position'] ?? null) === 'use_existing') return $position;
 
         $attributes = $this->positionAttributes($values);
@@ -294,6 +314,21 @@ class ImportExecutionService
         if (! $person || ! $position) throw new RuntimeException('Candidate data requires both a Person and a Position.');
 
         $candidate = $row->candidate_id ? Candidate::query()->find($row->candidate_id) : null;
+        if ($candidate && ((int) $candidate->person_id !== (int) $person->id || (int) $candidate->position_id !== (int) $position->id)) {
+            throw new RuntimeException('Candidate now references a different Person or Position. Revalidate this import before executing it.');
+        }
+        // Use the validation contract again at execution time so that an existing
+        // Person/Position candidate pair cannot be silently duplicated.
+        $matched = $this->positions->candidate($person, $position);
+        if ($candidate && $matched && ! $candidate->is($matched)) {
+            throw new RuntimeException('A different Candidate now matches this Person and Position. Revalidate this import before executing it.');
+        }
+        if (! $candidate && $matched) {
+            $candidate = $matched;
+            if (! in_array($resolutions['candidate'] ?? null, ['update', 'use_existing'], true)) {
+                throw new RuntimeException('An existing Candidate now matches this row. Revalidate the import and review the Candidate before executing it.');
+            }
+        }
         if ($candidate && ($resolutions['candidate'] ?? null) === 'use_existing') return $candidate;
 
         $attributes = $this->filterColumns(new Candidate(), $candidateValues);
@@ -323,11 +358,7 @@ class ImportExecutionService
         $values = $this->prefixed($mapped, 'assignment.');
         if ($values === []) return;
 
-        $assignment = PositionAssignment::query()
-            ->where('person_id', $person->id)
-            ->where('position_id', $position->id)
-            ->orderByDesc('id')
-            ->first();
+        $assignment = $this->assignments->latest($person, $position);
 
         $attributes = $this->filterColumns(new PositionAssignment(), $values);
         $attributes['person_id'] = $person->id;
