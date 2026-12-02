@@ -152,6 +152,10 @@ final class ModuleManifest
             ModuleSettingDefinitions::validate($data['id'], $metadata['settings'], $metadata['permissions'] ?? []);
         }
 
+        if (isset($metadata['frontend'])) {
+            ModuleFrontendDefinitions::validate($data['id'], $metadata['frontend'], $metadata['permissions'] ?? []);
+        }
+
         return $metadata;
     }
 }

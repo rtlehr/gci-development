@@ -125,3 +125,28 @@ it('rejects invalid module setting contracts', function (array $override) {
     'invalid options' => [['type' => 'select', 'options' => ['Hello', 'Hello']]],
     'invalid integer range' => [['type' => 'integer', 'default' => 5, 'min' => 10, 'max' => 1]],
 ]);
+
+it('accepts a versioned module frontend page contract', function () {
+    $module = ModuleManifest::parse(phase6Manifest([
+        'permissions' => [['id' => 'hello-world.view', 'label' => 'View']],
+        'frontend' => ['api_version' => 1, 'pages' => ['Index' => ['layout' => 'portal', 'permission' => 'hello-world.view']]],
+    ]));
+    expect($module['metadata']['frontend']->pages->Index->layout)->toBe('portal');
+});
+
+it('rejects invalid frontend contracts', function (array $frontend) {
+    expect(fn () => ModuleManifest::parse(phase6Manifest([
+        'permissions' => [['id' => 'hello-world.view', 'label' => 'View']],
+        'frontend' => (object) $frontend,
+    ])))->toThrow(InvalidArgumentException::class);
+})->with([
+    'unsupported API' => [['api_version' => 2, 'pages' => (object) []]],
+    'missing pages' => [['api_version' => 1]],
+    'page list' => [['api_version' => 1, 'pages' => []]],
+    'traversal' => [['api_version' => 1, 'pages' => ['../Index' => ['layout' => 'portal', 'permission' => 'hello-world.view']]]],
+    'reserved filename' => [['api_version' => 1, 'pages' => ['CON' => ['layout' => 'portal', 'permission' => 'hello-world.view']]]],
+    'case collision' => [['api_version' => 1, 'pages' => ['Index' => ['layout' => 'portal', 'permission' => 'hello-world.view'], 'INDEX' => ['layout' => 'portal', 'permission' => 'hello-world.view']]]],
+    'unknown layout' => [['api_version' => 1, 'pages' => ['Index' => ['layout' => 'public', 'permission' => 'hello-world.view']]]],
+    'foreign permission' => [['api_version' => 1, 'pages' => ['Index' => ['layout' => 'portal', 'permission' => 'view_admin']]]],
+    'external asset' => [['api_version' => 1, 'pages' => ['Index' => ['layout' => 'portal', 'permission' => 'hello-world.view', 'asset' => 'https://example.org/page.js']]]],
+]);

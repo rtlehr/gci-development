@@ -1,0 +1,11 @@
+# Phase 6B.6.1 — Module frontend manifest and page resolution contract
+
+Core currently uses Inertia Vite automatic page resolution and an explicit page entry in `resources/views/app.blade.php`. Neither is changed in this milestone. Independently compiled module pages need a separate resolver, shared Vue runtime and a conditional root template asset lookup; those are proof-of-concept work in 6B.6.2–3.
+
+V2 manifests may declare `frontend: {"api_version":1,"pages":{"Index":{"layout":"portal","permission":"hello-world.view"}}}`. The permission must be declared by the same module. Layout is `portal` or `admin`. Flat PascalCase-style ASCII page identifiers (up to 80 characters) avoid traversal and case collisions; reserved Windows device filenames are excluded. No arbitrary URLs, filenames, layout components or executable code are accepted. Omission of frontend remains supported for legacy and backend-only modules.
+
+`ModuleFrontend::forUser(moduleId, page, authenticated, permissions)` resolves metadata for enabled modules only, requires both the module permission and the relevant Core placement permission, and returns null for unavailable pages. Callers must supply trusted server-side authentication and permissions. This is not route authorization; module routes must enforce permissions and activation separately. No code executes, no public assets are published and no actual Inertia response is rendered by this service.
+
+The component name is `Modules/{id}/{version}/{Page}` and the relative asset key is `{id}/{version}/{Page}.js`. The asset is not a URL and does not imply the file exists. A future trusted deployment process will publish and verify assets; a future browser resolver must use server-approved descriptors, validate same-origin paths, and share the existing runtime. Versions must not be overwritten in place after publication. Asset integrity, cache invalidation, CSS isolation and actual loader compatibility are still open until the proof of concept. JavaScript from trusted modules is executable code, not sandboxed.
+
+Run `php artisan test tests/Unit/Core/ModuleManifestTest.php`, `php artisan test tests/Feature/Core/ModuleFrontendTest.php`, and `php artisan test`. No migration or frontend rebuild required. No new navigation or pages appear. Full Laravel integration must be tested in the project environment.
