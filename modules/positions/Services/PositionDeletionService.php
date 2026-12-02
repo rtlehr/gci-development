@@ -26,6 +26,7 @@ final class PositionDeletionService
             return false;
         }
 
+        // Preserve host-model lifecycle listeners until activity event ownership is migrated.
         PositionActivity::create([
             'position_id' => $position->id,
             'user_id' => $userId,
