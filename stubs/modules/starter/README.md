@@ -14,6 +14,6 @@ This inert template lives outside `modules/`. Every `.stub` file is rendered and
 | `{{MODULE_ADMIN_LABEL_JSON}}` | complete JSON-encoded display name plus Settings suffix, max 120 bytes |
 | `{{MODULE_PUBLISHER_JSON}}` | complete JSON-encoded publisher including quotes |
 
-Render tokens in relative paths and file bodies in one nonrecursive substitution pass. Preserve Vue interpolation. Validate IDs, reserved filesystem names, namespace/table collisions, field lengths and destination containment before writing; reject existing destinations. Validate rendered manifest with Core's ModuleManifest. Do not interpolate display names into PHP or Vue source. The generator is Phase 6C.2; no generation command is added here.
+Render tokens in relative paths and file bodies in one nonrecursive substitution pass. Preserve Vue interpolation. Validate IDs, reserved filesystem names, namespace/table collisions, field lengths and destination containment before writing; reject existing destinations. Validate rendered manifest with Core's ModuleManifest. Do not interpolate display names into PHP or Vue source. Use `php artisan insite:modules:make hello-world --name="Hello World" --dry-run` to preview or omit `--dry-run` to generate. See `docs/architecture/MILESTONE-6C2-MODULE-GENERATOR.md`.
 
 Database table declarations are descriptive pending Phase 6G.3 conflict checks. The example migration must be explicitly reviewed. No runtime code or installed module is added by this milestone.

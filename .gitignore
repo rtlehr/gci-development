@@ -36,3 +36,7 @@ AZURE-INFO
 
 # Local-only module frontend browser proof (copy from tests/Fixtures).
 /modules/frontend-proof/
+
+# Local module generation lock and interrupted staging directories
+/modules/.module-generator.lock
+/.insite-module-stage-*/
