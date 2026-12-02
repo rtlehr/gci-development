@@ -2,12 +2,13 @@
 
 namespace App\Core\Modules;
 
+use Closure;
 use InvalidArgumentException;
 
 /** Validates selection and computes dependency-first order; never executes module code. */
 final class ModuleDependencyResolver
 {
-    public function __construct(private readonly ModuleCatalog $catalog, private readonly array $enabledIds) {}
+    public function __construct(private readonly ModuleCatalog $catalog, private readonly array|Closure $enabledIds) {}
 
     /** @return list<string> Enabled module IDs in dependency-first, deterministic order. */
     public function resolve(): array
@@ -18,7 +19,12 @@ final class ModuleDependencyResolver
         }
 
         $enabled = [];
-        foreach ($this->enabledIds as $id) {
+        // Container-managed resolvers must not retain an outdated activation snapshot.
+        $selection = $this->enabledIds instanceof Closure ? ($this->enabledIds)() : $this->enabledIds;
+        if (! is_array($selection)) {
+            throw new InvalidArgumentException('Enabled module selection must be an array.');
+        }
+        foreach ($selection as $id) {
             if (! is_string($id) || ! preg_match('/^[a-z][a-z0-9-]*$/D', $id)) {
                 throw new InvalidArgumentException('Enabled module IDs must be valid strings.');
             }

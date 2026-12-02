@@ -15,7 +15,7 @@ final class ModuleCatalogServiceProvider extends ServiceProvider
         $this->app->singleton(ModuleCatalog::class, fn (): ModuleCatalog => new ModuleCatalog(base_path('modules')));
         $this->app->bind(ModuleDependencyResolver::class, fn ($app): ModuleDependencyResolver => new ModuleDependencyResolver(
             $app->make(ModuleCatalog::class),
-            $app['config']->get('insite_modules.enabled', []),
+            fn () => $app['config']->get('insite_modules.enabled', []),
         ));
         $this->app->bind(ModuleDeploymentPreflight::class, fn ($app): ModuleDeploymentPreflight => new ModuleDeploymentPreflight($app->make(ModuleCatalog::class)));
         $this->app->bind(ModuleActivator::class, fn ($app): ModuleActivator => new ModuleActivator(

@@ -8,6 +8,47 @@
     "namespace": "Insite\\Modules\\FrontendProof",
     "provider": "Insite\\Modules\\FrontendProof\\FrontendProofServiceProvider",
     "publisher": "Insite Development",
-    "permissions": [{"id": "frontend-proof.view", "label": "View frontend proof"}],
-    "frontend": {"api_version": 1, "pages": {"Index": {"layout": "portal", "permission": "frontend-proof.view"}}}
+    "permissions": [
+        {
+            "id": "frontend-proof.view",
+            "label": "View frontend proof"
+        },
+        {
+            "id": "frontend-proof.manage",
+            "label": "Access admin frontend proof"
+        }
+    ],
+    "frontend": {
+        "api_version": 1,
+        "pages": {
+            "Index": {
+                "layout": "portal",
+                "permission": "frontend-proof.view"
+            },
+            "Admin": {
+                "layout": "admin",
+                "permission": "frontend-proof.manage"
+            }
+        }
+    },
+    "navigation": [
+        {
+            "id": "frontend-proof.portal",
+            "label": "Frontend Proof",
+            "route": "frontend-proof.index",
+            "placement": "portal",
+            "permission": "frontend-proof.view",
+            "icon": "Package",
+            "order": 100
+        },
+        {
+            "id": "frontend-proof.admin",
+            "label": "Frontend Proof Admin",
+            "route": "frontend-proof.admin",
+            "placement": "admin",
+            "permission": "frontend-proof.manage",
+            "icon": "Package",
+            "order": 100
+        }
+    ]
 }

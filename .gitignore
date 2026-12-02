@@ -33,3 +33,6 @@ AZURE-INFO
 
 # Independently generated module frontend release assets
 **/frontend-dist/
+
+# Local-only module frontend browser proof (copy from tests/Fixtures).
+/modules/frontend-proof/

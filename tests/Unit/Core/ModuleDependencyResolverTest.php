@@ -102,3 +102,17 @@ it('resolves the registered service without executing module code', function () 
     expect(app(ModuleDependencyResolver::class))->toBeInstanceOf(ModuleDependencyResolver::class)
         ->and(app(ModuleDependencyResolver::class)->resolve())->toBe([]);
 });
+
+it('reads current activation selection even when the resolver instance is reused', function () {
+    createResolverModule($this->resolverTestDir, 'travel');
+    $this->app->instance(ModuleCatalog::class, new ModuleCatalog($this->resolverTestDir));
+    config()->set('insite_modules.enabled', ['travel']);
+    $resolver = app(ModuleDependencyResolver::class);
+    expect($resolver->resolve())->toBe(['travel']);
+    config()->set('insite_modules.enabled', []);
+    expect($resolver->resolve())->toBe([]);
+    config()->set('insite_modules.enabled', ['travel']);
+    expect($resolver->resolve())->toBe(['travel']);
+    config()->set('insite_modules.enabled', 'travel');
+    expect(fn () => $resolver->resolve())->toThrow(InvalidArgumentException::class);
+});
