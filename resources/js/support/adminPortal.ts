@@ -39,7 +39,8 @@ export type AdminPortalGroup =
     | 'Security and Access'
     | 'Configuration'
     | 'Reporting'
-    | 'Site Settings';
+    | 'Site Settings'
+    | 'Modules';
 
 export type AdminPortalItem = {
     id: string;
@@ -67,6 +68,7 @@ export const adminPortalGroupOrder: AdminPortalGroup[] = [
     'Configuration',
     'Reporting',
     'Site Settings',
+    'Modules',
 ];
 
 export const adminPortalItems: AdminPortalItem[] = [

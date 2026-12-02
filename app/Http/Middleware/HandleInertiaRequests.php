@@ -77,6 +77,10 @@ class HandleInertiaRequests extends Middleware
                 ? $this->contentPages->forHeader($user !== null, $this->currentUser->permissions())
                 : collect(),
 
+            'moduleNavigation' => fn () => app(\App\Core\Modules\ModuleNavigation::class)->forUser(
+                $user !== null, $this->currentUser->permissions(),
+            ),
+
             'messageBoxes' => fn () => $this->messageBoxService->forRequest($request, $user, $this->currentUser->permissions()),
 
             'headerAlerts' => [

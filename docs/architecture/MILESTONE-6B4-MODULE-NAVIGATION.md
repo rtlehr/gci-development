@@ -1,0 +1,13 @@
+# Phase 6B.4 — Module navigation
+
+Version 2 manifests may declare `navigation` entries, each with `id`, `label`, `route`, `placement` (`portal` or `admin`), `permission`, optional `icon` (default `Package`) and optional integer `order` (0–10000, default 100). IDs and route names must begin with the module ID followed by a dot. Permission must be declared by that module. Duplicate IDs and duplicate named destinations within a placement are rejected. Icons are restricted to the shared allowlist. Legacy manifests are unchanged.
+
+Navigation is projected into Inertia shared `moduleNavigation` data per request. Only authenticated users with the module permission and the placement gate (`access_portal` or `view_admin`) receive entries for enabled modules. Entries are ordered by order and ID. Missing, parameterized, non-GET, domain-bound or out-of-prefix routes are omitted. New module URLs must use `/portal/modules/{module-id}` or `/admin/modules/{module-id}` and optional static subpaths. Use matching named routes; e.g. `hello-world.index`. No arbitrary URLs or executable frontend components are accepted from manifest metadata.
+
+Portal desktop/mobile navigation and the Admin sidebar and Command Center consume this shared data. Command Center entries participate in existing search and recent tools. Desktop Portal links are text-only, consistent with existing header navigation. No database migration or startup writes are needed.
+
+Navigation is not an authorization boundary. Modules must protect their actual routes with existing permission middleware and activation protections. Existing Core menu items remain unchanged. This milestone validates declared namespaces and filters unsuitable live routes; comprehensive actual route collision detection (including route registration overwrites and URI/method collisions), trusted packages, installation-managed activation and runtime settings overrides are deferred to the corresponding installation milestones. Deployment-managed activation still uses existing configuration; rebuild route caches when module selection changes.
+
+## Verification
+
+Run `php artisan test tests/Unit/Core/ModuleManifestTest.php`, `php artisan test tests/Feature/Core/ModuleNavigationTest.php`, `php artisan test`, and `npm run build`. Check desktop/mobile Portal and Admin navigation for regressions. No existing module declares navigation, so no new links appear until a V2 module is enabled and authorized. PHP syntax and standalone manifest checks can be performed without Laravel dependencies; full integration and frontend build require the project runtime.

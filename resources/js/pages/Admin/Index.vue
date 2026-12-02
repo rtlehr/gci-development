@@ -16,6 +16,7 @@ import SectionHeader from '@/components/layout/SectionHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useModuleNavigation } from '@/composables/useModuleNavigation';
 import { useAuth } from '@/composables/useAuth';
 import {
     adminPortalGroupOrder,
@@ -54,7 +55,10 @@ const canAccessItem = (item: AdminPortalItem): boolean => {
     return true;
 };
 
-const visibleItems = computed(() => adminPortalItems.filter(canAccessItem));
+const modules = useModuleNavigation('admin');
+const visibleItems = computed(() => [...adminPortalItems.filter(canAccessItem), ...modules.value.map((item): AdminPortalItem => ({
+    id: item.id, title: item.label, description: 'Open module', href: item.href, group: 'Modules', icon: item.component, keywords: [item.label, item.id], action: 'Open',
+}))]);
 const actionableItems = computed(() =>
     visibleItems.value.filter((item) => item.href && !item.comingSoon),
 );

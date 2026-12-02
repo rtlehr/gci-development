@@ -15,6 +15,7 @@ import AppLogo from '@/components/AppLogo.vue';
 import DevUserSwitcher from '@/components/dev/DevUserSwitcher.vue';
 import NavMain from '@/components/NavMain.vue';
 import TicketQuickLink from '@/components/TicketQuickLink.vue';
+import { useModuleNavigation } from '@/composables/useModuleNavigation';
 import { useAuth } from '@/composables/useAuth';
 import {
     Sidebar,
@@ -41,6 +42,8 @@ const isImpersonating = computed(
 const devSwitcherAvailable = computed(
     () => page.props.dev?.available === true,
 );
+
+const moduleNavigation = useModuleNavigation('admin');
 
 const navigation: NavCategory[] = [
     {
@@ -98,7 +101,7 @@ const navigation: NavCategory[] = [
 ];
 
 const visibleNavigation = computed(() =>
-    navigation
+    [...navigation, { title: 'Modules', items: moduleNavigation.value.map((item) => ({ title: item.label, href: item.href, icon: item.component })) }]
         .map((category) => ({
             ...category,
             items: category.items.filter(

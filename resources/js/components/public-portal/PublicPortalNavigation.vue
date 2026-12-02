@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { useModuleNavigation } from '@/composables/useModuleNavigation';
 import { useAuth } from '@/composables/useAuth';
 
 const page = usePage();
+const modules = useModuleNavigation('portal');
 const { user, can } = useAuth();
 const supportEnabled = computed(
     () =>
@@ -54,6 +56,7 @@ const items = computed(() => {
     }
 
     result.push(...cmsItems.value);
+    result.push(...modules.value.map(({ label, href }) => ({ label, href })));
 
     if (supportHref.value) {
         result.push({ label: 'Support', href: supportHref.value });

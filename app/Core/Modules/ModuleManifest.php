@@ -144,6 +144,10 @@ final class ModuleManifest
             }
         }
 
+        if (isset($metadata['navigation'])) {
+            ModuleNavigationDefinitions::validate($data['id'], $metadata['navigation'], $metadata['permissions'] ?? []);
+        }
+
         return $metadata;
     }
 }

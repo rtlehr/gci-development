@@ -73,3 +73,36 @@ it('rejects invalid module permission declarations', function (array $permission
     'automatic grant' => [[['id' => 'hello-world.view', 'label' => 'View', 'roles' => ['admin']]]],
     'duplicate' => [[['id' => 'hello-world.view', 'label' => 'View'], ['id' => 'hello-world.view', 'label' => 'Other']]],
 ]);
+
+it('accepts module owned navigation declarations', function () {
+    $entry = ['id' => 'hello-world.main', 'label' => 'Hello World', 'route' => 'hello-world.index', 'placement' => 'portal', 'permission' => 'hello-world.view', 'icon' => 'Package', 'order' => 100];
+    $module = ModuleManifest::parse(phase6Manifest([
+        'permissions' => [['id' => 'hello-world.view', 'label' => 'View']], 'navigation' => [$entry],
+    ]));
+    expect($module['metadata']['navigation'][0]->id)->toBe('hello-world.main');
+});
+
+it('rejects invalid module navigation declarations', function (array $override) {
+    $entry = ['id' => 'hello-world.main', 'label' => 'Hello World', 'route' => 'hello-world.index', 'placement' => 'portal', 'permission' => 'hello-world.view'];
+    expect(fn () => ModuleManifest::parse(phase6Manifest([
+        'permissions' => [['id' => 'hello-world.view', 'label' => 'View']], 'navigation' => [array_replace($entry, $override)],
+    ])))->toThrow(InvalidArgumentException::class);
+})->with([
+    'foreign id' => [['id' => 'positions.main']],
+    'core route' => [['route' => 'admin.index']],
+    'foreign permission' => [['permission' => 'view_admin']],
+    'undeclared permission' => [['permission' => 'hello-world.manage']],
+    'invalid placement' => [['placement' => 'public']],
+    'unknown icon' => [['icon' => 'Unknown']],
+    'negative order' => [['order' => -1]],
+    'raw url' => [['href' => 'https://example.org']],
+]);
+
+it('rejects duplicate navigation identifiers and destinations', function () {
+    $entry = ['id' => 'hello-world.main', 'label' => 'Hello World', 'route' => 'hello-world.index', 'placement' => 'portal', 'permission' => 'hello-world.view'];
+    foreach ([$entry, array_replace($entry, ['id' => 'hello-world.other'])] as $duplicate) {
+        expect(fn () => ModuleManifest::parse(phase6Manifest([
+            'permissions' => [['id' => 'hello-world.view', 'label' => 'View']], 'navigation' => [$entry, $duplicate],
+        ])))->toThrow(InvalidArgumentException::class);
+    }
+});

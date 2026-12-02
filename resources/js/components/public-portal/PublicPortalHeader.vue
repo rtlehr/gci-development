@@ -14,6 +14,7 @@ import { computed, ref } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import HeaderAlertBell from '@/components/HeaderAlertBell.vue';
 import PageHelpButton from '@/components/ui/PageHelpButton.vue';
+import { useModuleNavigation } from '@/composables/useModuleNavigation';
 import { useAuth } from '@/composables/useAuth';
 import { Button } from '@/components/ui/button';
 import PortalAccountMenu from './PortalAccountMenu.vue';
@@ -21,6 +22,7 @@ import PortalManageMenu from './PortalManageMenu.vue';
 import PublicPortalNavigation from './PublicPortalNavigation.vue';
 
 const page = usePage();
+const modules = useModuleNavigation('portal');
 const contentNavigation = computed(() => (page.props.contentNavigation as Array<{ label: string; href: string }>) ?? []);
 const siteSettings = computed(() => page.props.siteSettings as {
     branding: {
@@ -178,6 +180,7 @@ function closeMobile(): void {
                             My Portal
                         </Link>
                         <Link v-for="item in contentNavigation" :key="item.href" :href="item.href" :aria-current="isActive(item.href) ? 'page' : undefined" class="rounded-md px-3 py-2 font-medium hover:bg-[var(--portal-primary-soft)]" :class="isActive(item.href) ? 'bg-[var(--portal-primary-soft)] text-[var(--portal-primary)]' : ''" @click="closeMobile">{{ item.label }}</Link>
+                        <Link v-for="item in modules" :key="item.id" :href="item.href" :aria-current="isActive(item.href) ? 'page' : undefined" class="flex items-center gap-2 rounded-md px-3 py-2 font-medium hover:bg-[var(--portal-primary-soft)]" @click="closeMobile"><component :is="item.component" class="h-4 w-4" />{{ item.label }}</Link>
                         <Link v-if="user && supportHref" :href="supportHref" :aria-current="isActive('/portal/tickets') ? 'page' : undefined" class="rounded-md px-3 py-2 font-medium hover:bg-[var(--portal-primary-soft)]" :class="isActive('/portal/tickets') ? 'bg-[var(--portal-primary-soft)] text-[var(--portal-primary)]' : ''" @click="closeMobile">Support</Link>
                         <a v-else-if="supportEnabled" href="/home#support" class="rounded-md px-3 py-2 font-medium hover:bg-[var(--portal-primary-soft)]" @click="closeMobile">Support</a>
                     </div>
