@@ -6,6 +6,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
+use ReflectionClass;
 
 /** Activates only explicitly selected, dependency-valid modules from trusted local packages. */
 final class ModuleActivator
@@ -22,17 +23,28 @@ final class ModuleActivator
         // Resolve the entire graph before registering any executable module code.
         $ordered = $this->resolver->resolve();
         $available = array_column($this->catalog->all(), null, 'id');
+        $roots = ModuleNamespaceLoader::plan(array_values($available));
         $providers = [];
+        $providerFiles = [];
 
         foreach ($ordered as $id) {
             $provider = $available[$id]['provider'];
             if ($provider === null) {
                 throw new InvalidArgumentException("Enabled module [{$id}] must declare a provider.");
             }
+            $providerFiles[$id] = ModuleNamespaceLoader::assertProvider($provider, $roots);
+            $providers[$id] = $provider;
+        }
+
+        ModuleNamespaceLoader::register($roots);
+
+        foreach ($providers as $id => $provider) {
             if (! class_exists($provider) || ! is_subclass_of($provider, ServiceProvider::class)) {
                 throw new InvalidArgumentException("Module [{$id}] provider [{$provider}] must extend Laravel ServiceProvider.");
             }
-            $providers[$id] = $provider;
+            if (realpath((new ReflectionClass($provider))->getFileName()) !== $providerFiles[$id]) {
+                throw new InvalidArgumentException("Module [{$id}] provider is outside its owned source file.");
+            }
         }
 
         foreach ($providers as $provider) {

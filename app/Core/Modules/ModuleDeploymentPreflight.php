@@ -23,6 +23,8 @@ final class ModuleDeploymentPreflight
             $modules[$module['id']] = $module;
         }
 
+        ModuleNamespaceLoader::plan(array_values($modules));
+
         $order = (new ModuleDependencyResolver($this->catalog, $selected))->resolve();
         $migrationFiles = [];
         foreach ($order as $id) {
