@@ -4,7 +4,8 @@ namespace Insite\Modules\Positions\Services;
 
 use App\Contracts\Positions\PositionOperations;
 
-use App\Models\Position;
+use App\Models\Position as LegacyPosition;
+use Insite\Modules\Positions\Models\Position;
 use App\Models\PositionActivity;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -79,7 +80,7 @@ final class ModulePositionService implements PositionOperations
     }
 
     public function update(
-        Position $position,
+        LegacyPosition $position,
         array $attributes,
         ?int $userId
     ): Position {
