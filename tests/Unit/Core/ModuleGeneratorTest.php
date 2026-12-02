@@ -38,6 +38,10 @@ it('generates two independent modules without loading providers', function () {
     foreach ([$a, $b] as $plan) {
         expect(is_file(ModuleNamespaceLoader::assertProvider($plan['manifest']['provider'], $roots)))->toBeTrue();
         expect(class_exists($plan['manifest']['provider'], false))->toBeFalse();
+        foreach (['Unit/ManifestTest.php', 'Feature/RouteProtectionTest.php'] as $test) {
+            $namespace = str_replace('Insite\\Modules\\', 'Tests\\Modules\\', $plan['namespace']);
+            expect($plan['files']['tests/'.$test])->toContain('namespace '.$namespace.'\\');
+        }
         foreach ($plan['files'] as $relative => $body) {
             expect(file_get_contents($plan['destination'].'/'.$relative))->toBe($body);
         }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Insite\Modules\{{MODULE_CLASS}}\Tests\Unit;
+namespace Tests\Modules\{{MODULE_CLASS}}\Unit;
 
 use App\Core\Modules\ModuleManifest;
 use PHPUnit\Framework\TestCase;

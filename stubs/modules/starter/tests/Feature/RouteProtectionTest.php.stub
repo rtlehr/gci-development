@@ -1,18 +1,30 @@
 <?php
 
-namespace Insite\Modules\{{MODULE_CLASS}}\Tests\Feature;
+namespace Tests\Modules\{{MODULE_CLASS}}\Feature;
 
+use App\Core\Modules\ModuleActivator;
 use Tests\TestCase;
 
 final class RouteProtectionTest extends TestCase
 {
     public function test_module_routes_are_not_public(): void
     {
-        // Run with this module enabled in the isolated testing environment.
-        $this->assertTrue(app('router')->has('{{MODULE_ID}}.index'));
-        $this->assertTrue(app('router')->has('{{MODULE_ID}}.settings'));
-        foreach (['/portal/modules/{{MODULE_ID}}', '/admin/modules/{{MODULE_ID}}'] as $url) {
-            $this->assertContains($this->get($url)->getStatusCode(), [302, 401, 403]);
+        // Select the module only for this test application, not local .env.
+        $original = config('insite_modules.enabled', []);
+        try {
+            if (! in_array('{{MODULE_ID}}', $original, true)) {
+                $this->get('/portal/modules/{{MODULE_ID}}')->assertNotFound();
+                $this->get('/admin/modules/{{MODULE_ID}}')->assertNotFound();
+                config()->set('insite_modules.enabled', [...$original, '{{MODULE_ID}}']);
+                app(ModuleActivator::class)->activate();
+            }
+            $this->assertTrue(app('router')->has('{{MODULE_ID}}.index'));
+            $this->assertTrue(app('router')->has('{{MODULE_ID}}.settings'));
+            foreach (['/portal/modules/{{MODULE_ID}}', '/admin/modules/{{MODULE_ID}}'] as $url) {
+                $this->assertContains($this->get($url)->getStatusCode(), [302, 401, 403]);
+            }
+        } finally {
+            config()->set('insite_modules.enabled', $original);
         }
     }
 }

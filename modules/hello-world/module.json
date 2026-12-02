@@ -1,0 +1,69 @@
+{
+    "manifest_version": 2,
+    "id": "hello-world",
+    "name": "Hello World",
+    "version": "1.0.0",
+    "core": "^1.0.0",
+    "requires": {},
+    "namespace": "Insite\\Modules\\HelloWorld",
+    "provider": "Insite\\Modules\\HelloWorld\\HelloWorldServiceProvider",
+    "publisher": "Insite",
+    "permissions": [
+        {
+            "id": "hello-world.view",
+            "label": "View module"
+        },
+        {
+            "id": "hello-world.manage",
+            "label": "Manage module"
+        }
+    ],
+    "navigation": [
+        {
+            "id": "hello-world.portal",
+            "label": "Hello World",
+            "route": "hello-world.index",
+            "placement": "portal",
+            "permission": "hello-world.view",
+            "icon": "Package",
+            "order": 100
+        },
+        {
+            "id": "hello-world.admin",
+            "label": "Hello World Settings",
+            "route": "hello-world.settings",
+            "placement": "admin",
+            "permission": "hello-world.manage",
+            "icon": "Settings",
+            "order": 100
+        }
+    ],
+    "settings": {
+        "welcome_message": {
+            "type": "string",
+            "label": "Welcome message",
+            "permission": "hello-world.manage",
+            "default": "Welcome!",
+            "required": true,
+            "max_length": 255
+        }
+    },
+    "frontend": {
+        "api_version": 1,
+        "pages": {
+            "Index": {
+                "layout": "portal",
+                "permission": "hello-world.view"
+            },
+            "Settings": {
+                "layout": "admin",
+                "permission": "hello-world.manage"
+            }
+        }
+    },
+    "database": {
+        "tables": [
+            "insite_hello_world_records"
+        ]
+    }
+}
