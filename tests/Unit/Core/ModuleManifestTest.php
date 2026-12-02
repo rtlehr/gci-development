@@ -29,7 +29,7 @@ it('preserves legacy module metadata', function () {
 it('parses version two metadata without loading the provider', function () {
     $module = ModuleManifest::parse(phase6Manifest([
         'settings' => (object) ['welcome_message' => (object) ['default' => 'Hello']],
-        'permissions' => [['id' => 'hello-world.view']],
+        'permissions' => [['id' => 'hello-world.view', 'label' => 'View Hello World']],
     ]));
     expect($module['manifest_version'])->toBe(2)
         ->and($module['metadata']['namespace'])->toBe('Insite\\Modules\\HelloWorld')
@@ -60,3 +60,16 @@ it('rejects malformed or unsupported version two manifests', function (array $ov
 it('rejects non-object JSON', function () {
     expect(fn () => ModuleManifest::parse('[]'))->toThrow(InvalidArgumentException::class);
 });
+
+it('rejects invalid module permission declarations', function (array $permissions) {
+    expect(fn () => ModuleManifest::parse(phase6Manifest(['permissions' => $permissions])))
+        ->toThrow(InvalidArgumentException::class);
+})->with([
+    'foreign namespace' => [[['id' => 'positions.view', 'label' => 'View']]],
+    'core permission' => [[['id' => 'view_admin', 'label' => 'View']]],
+    'uppercase action' => [[['id' => 'hello-world.View', 'label' => 'View']]],
+    'missing label' => [[['id' => 'hello-world.view']]],
+    'empty label' => [[['id' => 'hello-world.view', 'label' => ' ']]],
+    'automatic grant' => [[['id' => 'hello-world.view', 'label' => 'View', 'roles' => ['admin']]]],
+    'duplicate' => [[['id' => 'hello-world.view', 'label' => 'View'], ['id' => 'hello-world.view', 'label' => 'Other']]],
+]);

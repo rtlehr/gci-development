@@ -138,7 +138,9 @@ final class ModuleManifest
                         throw new InvalidArgumentException("Manifest [{$key}] entries must be objects [{$source}].");
                     }
                 }
-                $metadata[$key] = $data[$key];
+                $metadata[$key] = $key === 'permissions'
+                    ? ModulePermissionDefinitions::validate($data['id'], $data[$key])
+                    : $data[$key];
             }
         }
 

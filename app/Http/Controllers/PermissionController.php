@@ -89,7 +89,7 @@ class PermissionController extends Controller
 
     public function update(Request $request, Permission $permission)
     {
-        if ($permission->is_locked) {
+        if ($permission->is_locked || $permission->module_owner !== null) {
             return redirect()
                 ->route('admin.permissions.index')
                 ->with('error', 'This permission is locked and cannot be edited.');
@@ -116,7 +116,7 @@ class PermissionController extends Controller
 
     public function destroy(Permission $permission)
     {
-        if ($permission->is_locked) {
+        if ($permission->is_locked || $permission->module_owner !== null) {
             return redirect()
                 ->route('admin.permissions.index')
                 ->with('error', 'This permission is locked and cannot be deleted.');
