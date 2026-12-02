@@ -148,6 +148,10 @@ final class ModuleManifest
             ModuleNavigationDefinitions::validate($data['id'], $metadata['navigation'], $metadata['permissions'] ?? []);
         }
 
+        if (isset($metadata['settings'])) {
+            ModuleSettingDefinitions::validate($data['id'], $metadata['settings'], $metadata['permissions'] ?? []);
+        }
+
         return $metadata;
     }
 }

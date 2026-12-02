@@ -28,7 +28,7 @@ it('preserves legacy module metadata', function () {
 
 it('parses version two metadata without loading the provider', function () {
     $module = ModuleManifest::parse(phase6Manifest([
-        'settings' => (object) ['welcome_message' => (object) ['default' => 'Hello']],
+        'settings' => (object) ['welcome_message' => (object) ['type' => 'string', 'label' => 'Welcome', 'permission' => 'hello-world.view', 'default' => 'Hello']],
         'permissions' => [['id' => 'hello-world.view', 'label' => 'View Hello World']],
     ]));
     expect($module['manifest_version'])->toBe(2)
@@ -106,3 +106,22 @@ it('rejects duplicate navigation identifiers and destinations', function () {
         ])))->toThrow(InvalidArgumentException::class);
     }
 });
+
+it('rejects invalid module setting contracts', function (array $override) {
+    $definition = ['type' => 'string', 'label' => 'Welcome', 'permission' => 'hello-world.manage', 'default' => 'Hello'];
+    expect(fn () => ModuleManifest::parse(phase6Manifest([
+        'permissions' => [['id' => 'hello-world.manage', 'label' => 'Manage']],
+        'settings' => (object) ['welcome' => array_replace($definition, $override)],
+    ])))->toThrow(InvalidArgumentException::class);
+})->with([
+    'foreign permission' => [['permission' => 'positions.manage']],
+    'undeclared permission' => [['permission' => 'hello-world.view']],
+    'unknown type' => [['type' => 'object']],
+    'wrong default type' => [['default' => 12]],
+    'secret default' => [['sensitive' => true]],
+    'invalid flag' => [['required' => 'true']],
+    'invalid length' => [['max_length' => 0]],
+    'required blank default' => [['required' => true, 'default' => ' ']],
+    'invalid options' => [['type' => 'select', 'options' => ['Hello', 'Hello']]],
+    'invalid integer range' => [['type' => 'integer', 'default' => 5, 'min' => 10, 'max' => 1]],
+]);
